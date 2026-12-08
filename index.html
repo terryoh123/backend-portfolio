@@ -146,6 +146,21 @@
           </div>
           <div class="project-cta">자세히 보기 →</div>
         </div>
+        <!-- 5. 선정산(팩토링) 서비스 연동 -->
+        <div class="project" data-project-id="factoring">
+          <div class="project-body">
+            <h3>선정산(팩토링) 서비스 연동 시스템</h3>
+            <div class="project-meta">외부 금융 API 연동 / HMAC 인증 / 정산 데이터 동기화</div>
+            <p>판매대금을 정산일보다 먼저 지급받는 선정산 서비스를 외부 금융사 API와 연동하여 신규 구축했습니다. 가입·심사·정산내역 조회·주소 자동입력까지 전 과정을 설계·개발했습니다.</p>
+            <div class="tag-wrap">
+              <span class="tag">PHP</span>
+              <span class="tag">REST API</span>
+              <span class="tag">HMAC</span>
+              <span class="tag">Batch</span>
+            </div>
+          </div>
+          <div class="project-cta">자세히 보기 →</div>
+        </div>
       </div>
     </section>
 
@@ -538,6 +553,188 @@
         <div class="shot">
           <img src="images/reservation/상품예약관리작업예약화면.png" alt="상품예약관리 작업예약화면" />
           <div class="caption">상품예약관리 작업예약화면: 예약 실행 시간, 작업 제목 및 예약 처리할 구체적인 정보(등록, 수정 등)를 입력하고 예약 건을 생성하는 등록 폼</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 선정산(팩토링) 서비스 연동 Drawer -->
+  <div id="drawer-factoring" class="drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">선정산(팩토링) 서비스 연동 시스템</h3>
+      <button class="drawer-close" data-close>&times;</button>
+    </div>
+    <div class="drawer-content">
+      <div class="subtitle">외부 금융 API 연동 / HMAC 인증 / 정산 데이터 동기화 배치 / 신규 서비스 구축</div>
+      <div class="meta" style="margin-bottom: 20px;">
+        <span class="pill">PHP</span>
+        <span class="pill">CodeIgniter</span>
+        <span class="pill">MySQL</span>
+        <span class="pill">REST API</span>
+        <span class="pill">HMAC</span>
+        <span class="pill">Batch / Crontab</span>
+      </div>
+
+      <div class="block-title">프로젝트 개요</div>
+      <p>
+        쇼핑몰 통합관리 고객사가 판매대금을 정산일보다 먼저 지급받을 수 있는 선정산(팩토링) 서비스를,
+        외부 금융사 API와 연동하여 신규로 구축했습니다. 회원가입·심사 상태 조회·정산 내역 조회·
+        사업자 주소 자동입력까지, 가입부터 운영까지 전 과정을 설계하고 개발했습니다.
+      </p>
+
+      <div class="block-title">내가 맡은 역할</div>
+      <ul class="detail-list">
+        <li>금융사 회원등록 / 아이디 중복확인 / 로그인 / 심사결과 조회 / 정산내역(목록·상세) / 탈퇴 등 외부 API 연동 설계·구현</li>
+        <li>국세청 사업자 진위확인 + 공정위 통신판매 등록상세 API 연동으로 가입폼 주소·업체명·대표자 자동입력</li>
+        <li>정산금액·심사상태 수집 배치(crontab) 개발 및 관리자 화면(정산 내역/상세/월별 이용자 현황) 구현</li>
+        <li>dev→live 환경 전환 구조, 고객사 접근제어 및 메뉴 노출 설계</li>
+      </ul>
+
+      <div class="block-title">문제 상황</div>
+      <ul class="detail-list">
+        <li>본 서버가 구버전 TLS 환경이라 최신 외부 HTTPS API(금융사·공공데이터)를 직접 호출할 수 없음</li>
+        <li>외부 금융 API 특성상 요청 서명(HMAC) 등 보안 요건이 필수</li>
+        <li>정산 데이터를 주기적으로 재수집할 때 중복 적재·정합성 리스크, 미회수 잔액은 조회 시점에 따라 변동</li>
+      </ul>
+
+      <div class="block-title">해결 방식</div>
+      <ul class="detail-list">
+        <li>최신 TLS를 지원하는 relay 서버를 경유해 외부 API 호출을 대행하는 구조 적용(기존 연동 패턴 재사용)</li>
+        <li>HMAC(SHA-256) 서명 인증 적용 및 요청 헤더(X-API-Key / Timestamp / Signature) 표준화</li>
+        <li>UPSERT(INSERT ... ON DUPLICATE KEY UPDATE) 기반 멱등 배치로 재동기화 시에도 중복 없이 최신값만 반영</li>
+        <li>야간 자동 수집 배치 + 관리자 수동 동기화 버튼을 병행하고, 진행중·성공·실패 상태를 사용자 화면으로 제공</li>
+      </ul>
+
+      <div class="block-title">기술 포인트</div>
+      <ul class="detail-list">
+        <li>외부 금융 API 연동에서 인증(HMAC)·데이터 정합성(멱등 UPSERT)·장애 가시성(로그)을 함께 설계</li>
+        <li>설정 파일 한 곳의 dev/live 플래그로 전 구간 환경을 일괄 전환해 운영 전환 리스크 최소화</li>
+        <li>진위확인 → 통신판매 등록상세 연계로 가입 입력(주소·업체명·대표자)을 자동화하되 사용자가 수정 가능하도록 설계</li>
+        <li>심사 상태가 단조 증가하지 않는 특성을 고려해 종료 상태를 제외하지 않고 전수 동기화하도록 배치 설계</li>
+      </ul>
+
+      <div class="block-title">성과</div>
+      <ul class="detail-list">
+        <li>수작업 없이 외부 금융사와 배치·실시간으로 연동되는 신규 선정산 서비스를 전체 구축</li>
+        <li>재동기화에도 데이터 중복이 없는 멱등 구조로 정산 데이터 정합성 확보</li>
+        <li>가입 입력 자동화로 사용자 입력 부담을 줄이고, 전체 고객사 대상으로 서비스 오픈</li>
+      </ul>
+
+      <div class="block-title" style="margin-top: 30px;">연동 아키텍처 / 데이터 흐름</div>
+      <div style="margin:10px 0 4px; overflow-x:auto;">
+      <svg viewBox="0 0 820 650" role="img" aria-label="선정산 연동 아키텍처 데이터 흐름도"
+           style="width:100%; max-width:820px; height:auto; display:block; margin:0 auto; font-family:inherit;">
+        <defs>
+          <marker id="fcArrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#8fa5c2"></path>
+          </marker>
+        </defs>
+        <style>
+          .fbx{fill:#1e293b;stroke:#334155;stroke-width:1.2;}
+          .fhl{fill:#233047;stroke:#38bdf8;stroke-width:1.6;}
+          .fchip{fill:#132138;stroke:#334155;stroke-width:1.2;}
+          .ft{fill:#7dd3fc;font-size:14px;font-weight:700;}
+          .fs{fill:#cbd5e1;font-size:11px;}
+          .fln{stroke:#8fa5c2;stroke-width:1.4;fill:none;}
+          .flbl{fill:#8fa5c2;font-size:10.5px;}
+        </style>
+
+        <!-- 트리거 칩 -->
+        <rect class="fchip" x="12"  y="12" width="255" height="46" rx="8"></rect>
+        <text class="fs" x="139" y="40" text-anchor="middle" style="font-size:12.5px;fill:#e2e8f0;">가입 신청 · 진위확인</text>
+        <rect class="fchip" x="283" y="12" width="255" height="46" rx="8"></rect>
+        <text class="fs" x="410" y="40" text-anchor="middle" style="font-size:12.5px;fill:#e2e8f0;">관리자 수동 동기화</text>
+        <rect class="fchip" x="554" y="12" width="255" height="46" rx="8"></rect>
+        <text class="fs" x="681" y="40" text-anchor="middle" style="font-size:12.5px;fill:#e2e8f0;">야간 배치 (Crontab)</text>
+
+        <!-- 칩 → CI 수렴 -->
+        <path class="fln" d="M139,58 L139,78 M410,58 L410,78 M681,58 L681,78 M139,78 L681,78"></path>
+        <path class="fln" d="M410,78 L410,91" marker-end="url(#fcArrow)"></path>
+
+        <!-- CI 서버 -->
+        <rect class="fbx" x="160" y="93" width="500" height="50" rx="9"></rect>
+        <text class="ft" x="410" y="114" text-anchor="middle">CI 어드민 서버</text>
+        <text class="fs" x="410" y="132" text-anchor="middle">구버전 TLS → 외부 HTTPS 직접호출 불가</text>
+
+        <path class="fln" d="M410,143 L410,183" marker-end="url(#fcArrow)"></path>
+        <text class="flbl" x="420" y="167">평문 HTTP</text>
+
+        <!-- Relay (highlight) -->
+        <rect class="fhl" x="160" y="185" width="500" height="54" rx="9"></rect>
+        <text class="ft" x="410" y="208" text-anchor="middle">Relay 서버 (최신 TLS)</text>
+        <text class="fs" x="410" y="226" text-anchor="middle">외부 HTTPS 호출 대행 · 응답 패스스루</text>
+
+        <!-- Relay → 외부 2분기 -->
+        <path class="fln" d="M410,239 L410,262 M220,262 L600,262 M220,262 L220,288 M600,262 L600,288"></path>
+        <path class="fln" d="M220,288 L220,288" ></path>
+        <path class="fln" d="M220,284 L220,288" marker-end="url(#fcArrow)"></path>
+        <path class="fln" d="M600,284 L600,288" marker-end="url(#fcArrow)"></path>
+        <text class="flbl" x="420" y="256">HTTPS</text>
+
+        <!-- 외부 API -->
+        <rect class="fbx" x="60" y="290" width="320" height="66" rx="9"></rect>
+        <text class="ft" x="220" y="314" text-anchor="middle">비타페이 금융 API</text>
+        <text class="fs" x="220" y="332" text-anchor="middle">HMAC 서명 · 회원/심사</text>
+        <text class="fs" x="220" y="348" text-anchor="middle">정산내역(8.1 목록 · 8.2 상세)</text>
+
+        <rect class="fbx" x="440" y="290" width="320" height="66" rx="9"></rect>
+        <text class="ft" x="600" y="314" text-anchor="middle">공공데이터 API</text>
+        <text class="fs" x="600" y="332" text-anchor="middle">국세청 사업자 진위확인</text>
+        <text class="fs" x="600" y="348" text-anchor="middle">공정위 통신판매 등록상세</text>
+
+        <!-- 외부 → UPSERT 수렴 -->
+        <path class="fln" d="M220,356 L220,380 M600,356 L600,380 M220,380 L600,380 M410,380 L410,403" marker-end="url(#fcArrow)"></path>
+        <text class="flbl" x="420" y="397">JSON 응답</text>
+
+        <!-- UPSERT (highlight) -->
+        <rect class="fhl" x="210" y="405" width="400" height="50" rx="9"></rect>
+        <text class="ft" x="410" y="426" text-anchor="middle">UPSERT 멱등 적재</text>
+        <text class="fs" x="410" y="444" text-anchor="middle">재동기화 시 중복 없이 최신값 반영</text>
+
+        <path class="fln" d="M410,455 L410,488" marker-end="url(#fcArrow)"></path>
+
+        <!-- DB -->
+        <rect class="fbx" x="210" y="490" width="400" height="50" rx="9"></rect>
+        <text class="ft" x="410" y="511" text-anchor="middle">MySQL</text>
+        <text class="fs" x="410" y="529" text-anchor="middle">factoring_apply · settlement · detail</text>
+
+        <path class="fln" d="M410,540 L410,573" marker-end="url(#fcArrow)"></path>
+
+        <!-- 관리자 화면 -->
+        <rect class="fbx" x="160" y="575" width="500" height="50" rx="9"></rect>
+        <text class="ft" x="410" y="596" text-anchor="middle">관리자 화면</text>
+        <text class="fs" x="410" y="614" text-anchor="middle">정산 내역 · 상세 · 월별 이용자 통계</text>
+      </svg>
+      </div>
+      <div class="block-title" style="margin-top: 30px;">Screens</div>
+      <div class="gallery">
+        <div class="shot">
+          <img src="images/factoring/apply-form.png" alt="선정산 신청 화면" />
+          <div class="caption">선정산 신청 화면: 사업자 진위확인 후 주소·업체정보 자동입력(수정 가능)</div>
+        </div>
+        <div class="shot">
+          <img src="images/factoring/admin-audit.png" alt="선정산 심사현황" />
+          <div class="caption">관리자 심사현황: 고객사별 서비스 상태·신청일 등 선정산 심사 현황 조회</div>
+        </div>
+        <div class="shot">
+          <img src="images/factoring/sso-apply.png" alt="비타페이 신청현황 SSO" />
+          <div class="caption">비타페이 신청현황 연동: 연동 계정 SSO로 외부 신청 페이지 연결(비타페이 화면)</div>
+        </div>
+        <div class="shot">
+          <img src="images/factoring/sso-market.png" alt="비타페이 쇼핑몰관리 SSO" />
+          <div class="caption">비타페이 쇼핑몰(마켓) 관리 연동: 연동 계정 SSO로 외부 마켓 등록 연결(비타페이 화면)</div>
+        </div>
+        <div class="shot">
+          <img src="images/factoring/sync-modal.png" alt="정산 동기화 기간선택" />
+          <div class="caption">정산 동기화: 가져올 기간을 선택해 수동 동기화 실행</div>
+        </div>
+        <div class="shot">
+          <img src="images/factoring/sync-done.png" alt="정산 동기화 완료" />
+          <div class="caption">동기화 완료: 반영된 정산·상세 건수를 사용자 화면으로 표시</div>
+        </div>
+        <div class="shot">
+          <img src="images/factoring/settlement-list.png" alt="선정산 내역 조회" />
+          <div class="caption">선정산 내역: 거래일별 판매·정산·수수료·회수 금액 집계 조회</div>
         </div>
       </div>
     </div>
